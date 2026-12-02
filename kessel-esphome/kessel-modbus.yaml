@@ -17,10 +17,14 @@ esp32:
   framework:
     type: esp-idf
 
+# Komponente direkt aus dem GitHub-Repo (neueste Version, stuendlich aktualisiert)
 external_components:
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/mpetereit/Paradigma_SystaComfort_II
+      ref: main
+      path: kessel-esphome/components
+    refresh: 1h
     components: [kessel_sniffer]
 
 # kein AP-Fallback (wie bei den anderen Geraeten)
@@ -37,9 +41,10 @@ api:
   encryption:
     key: !secret kessel_modbus_api_key
 
+# OTA verschluesselt mit dem API-Schluessel (kein eigenes Passwort)
 ota:
   - platform: esphome
-    password: !secret kessel_modbus_ota_password
+    encryption: {}
 
 web_server:
   port: 80

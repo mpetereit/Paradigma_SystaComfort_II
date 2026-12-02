@@ -64,7 +64,15 @@ esphome upload kessel-modbus.yaml --device COM3            (erstes Mal per USB)
 esphome upload kessel-modbus.yaml --device kessel-modbus.local   (danach per WLAN)
 ```
 
-`secrets.yaml` (nicht im Repo): `wifi_ssid`, `wifi_password`, `kessel_modbus_api_key`, `kessel_modbus_ota_password`.
+`secrets.yaml` (nicht im Repo): `wifi_ssid`, `wifi_password`, `kessel_modbus_api_key`.
+OTA ist mit dem API-Schlüssel verschlüsselt (`ota: encryption: {}`), ein eigenes OTA-Passwort gibt es nicht.
+Die Komponente wird beim Bauen direkt aus diesem GitHub-Repo geladen (`external_components`, `refresh: 1h`).
 Pins Waveshare ESP32-S3-ETH: CLK 13, MOSI 11, MISO 12, CS 14, INT 10, RST 9.
+
+## Im ESPHome Device Builder (Home Assistant)
+
+`ha-wrapper.yaml` als `esphome/kessel-modbus.yaml` in HA ablegen. Sie lädt
+`kessel-modbus.yaml` per `packages:` aus diesem Repo, die Secrets kommen aus
+der `secrets.yaml` des Builders. Update = Änderung pushen, im Builder **Install → Wirelessly**.
 
 Der Spiegel-Port muss am Switch **gespeichert** sein, sonst ist er nach einem Neustart weg.

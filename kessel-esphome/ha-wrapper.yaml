@@ -1,0 +1,9 @@
+# In Home Assistant: /homeassistant/esphome/kessel-modbus.yaml
+# Holt Konfiguration + Komponente aus dem GitHub-Repo (stuendlich aktualisiert).
+# Benoetigt in esphome/secrets.yaml: wifi_ssid, wifi_password, kessel_modbus_api_key
+packages:
+  kessel:
+    url: https://github.com/mpetereit/Paradigma_SystaComfort_II
+    ref: main
+    files: [kessel-esphome/kessel-modbus.yaml]
+    refresh: 1h
