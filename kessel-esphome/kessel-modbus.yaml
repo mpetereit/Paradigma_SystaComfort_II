@@ -133,6 +133,7 @@ kessel_sniffer:
 
 # --- SystaComfort II direkt ueber UDP 7260 (nur lesend, Nachbau der systa-bridge) ---
 # Parallelphase: Entities in HA deaktiviert (disabled_by_default), Vergleich im Web-UI.
+# Nicht angeschlossene Fuehler (HK2 Vorlauf/Ruecklauf, Zirkulation) weggelassen.
 time:
   - platform: homeassistant
     id: ha_time
@@ -248,24 +249,12 @@ systa_client:
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 17
-  hk2_vorlauf:
-    name: "Systa HK2 Vorlauf"
-    disabled_by_default: true
-    web_server:
-      sorting_group_id: sg_systa_heiz
-      sorting_weight: 18
   hk2_vorlauf_soll:
     name: "Systa HK2 Vorlauf Soll"
     disabled_by_default: true
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 19
-  hk2_ruecklauf:
-    name: "Systa HK2 Rücklauf"
-    disabled_by_default: true
-    web_server:
-      sorting_group_id: sg_systa_heiz
-      sorting_weight: 20
   hk2_pumpe:
     name: "Systa HK2 Pumpe"
     disabled_by_default: true
@@ -284,12 +273,6 @@ systa_client:
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 23
-  zirkulation:
-    name: "Systa Zirkulation"
-    disabled_by_default: true
-    web_server:
-      sorting_group_id: sg_systa_heiz
-      sorting_weight: 24
   puffer_oben:
     name: "Systa Puffer oben"
     disabled_by_default: true

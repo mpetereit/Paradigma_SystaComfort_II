@@ -43,8 +43,12 @@ class SystaClient : public Component {
 
  protected:
   bool open_socket_();
-  void queue_(const char *hex);
+  std::vector<uint8_t> build_(const char *hex);
+  void queue_(const char *hex) { queue_tx_.push_back(build_(hex)); }
+  void send_pkt_(const std::vector<uint8_t> &pkt);
   void send_next_();
+  void send_param_();
+  void param_done_(int i);
   void handle_packet_(const uint8_t *pkt, size_t len);
   void handle_monitor_(uint8_t dev, uint8_t blk, const uint8_t *d, size_t n);
   void handle_param_(const uint8_t *body, size_t n);
@@ -74,6 +78,11 @@ class SystaClient : public Component {
   uint32_t last_data_{0};
   bool online_{false};
   uint32_t packets_{0}, rate_n0_{0}, rate_t0_{0}, diag_t0_{0};
+  // Speicher-Leseanfragen einzeln mit Wiederholung (Bit i = Anfrage i offen; 0-3 Comfort, 4 Solar)
+  uint8_t pend_{0};
+  int8_t outst_{-1};
+  uint32_t outst_t_{0};
+  uint8_t tries_[5]{};
   std::array<int16_t, 0x0420> mem_;  // Speicherabbild Systa (-1 = unbekannt)
 
   ESPPreferenceObject pref_;

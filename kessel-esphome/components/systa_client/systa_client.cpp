@@ -20,9 +20,12 @@ static const int16_t SENSOR_NA = -300;  // 0xFED4 = -30,0 °C = Fuehler nicht an
 
 // Monitoring-Startsequenz (wie SystaService) und Speicher-Lesebefehle (wie "Alles Auslesen")
 static const char *const START_SEQUENCE[] = {"16", "17", "1c0c18", "14"};
-static const char *const COMFORT_PARAM_READS[] = {"1c0c0300022a", "1c0c0301882a", "1c0c03030e09",
-                                                  "1c0c0303f70f"};
-static const char *const SOLAR_PARAM_READ = "1c2402";
+// 0-3: Comfort-Speicherbereiche (Adresse wie in der Antwort), 4: Solar-Parameter
+static const char *const PARAM_READS[5] = {"1c0c0300022a", "1c0c0301882a", "1c0c03030e09", "1c0c0303f70f",
+                                           "1c2402"};
+static const uint16_t PARAM_ADDR[4] = {0x0002, 0x0188, 0x030E, 0x03F7};
+static const uint32_t PARAM_TIMEOUT_MS = 2000;
+static const uint8_t PARAM_MAX_TRIES = 5;
 
 struct Field { uint8_t off; const char *key; bool temp; float div; };
 // fc 29 0c 01 (big endian)
@@ -156,7 +159,7 @@ bool SystaClient::open_socket_() {
   return true;
 }
 
-void SystaClient::queue_(const char *hex) {
+std::vector<uint8_t> SystaClient::build_(const char *hex) {
   std::vector<uint8_t> body;
   body.push_back(0);  // Laenge
   for (size_t i = 0; hex[i] && hex[i + 1]; i += 2) {
@@ -170,20 +173,50 @@ void SystaClient::queue_(const char *hex) {
   std::vector<uint8_t> pkt(pass_.begin(), pass_.end());
   pkt.push_back('\n');
   pkt.insert(pkt.end(), body.begin(), body.end());
-  queue_tx_.push_back(pkt);
+  return pkt;
 }
 
-void SystaClient::send_next_() {
-  if (queue_tx_.empty() || millis() < next_tx_)
-    return;
-  auto &pkt = queue_tx_.front();
+void SystaClient::send_pkt_(const std::vector<uint8_t> &pkt) {
   struct sockaddr_in to {};
   to.sin_family = AF_INET;
   to.sin_port = htons(port_);
   to.sin_addr.s_addr = dest_ip_;
   lwip_sendto(sock_, pkt.data(), pkt.size(), 0, (struct sockaddr *) &to, sizeof(to));
-  queue_tx_.pop_front();
   next_tx_ = millis() + 500;  // Abstand zwischen Befehlen wie SystaService/Bridge
+}
+
+// Monitoring-Befehle (Startsequenz) der Reihe nach
+void SystaClient::send_next_() {
+  if (queue_tx_.empty() || millis() < next_tx_)
+    return;
+  send_pkt_(queue_tx_.front());
+  queue_tx_.pop_front();
+}
+
+// Speicher-Leseanfragen: immer nur eine offen, auf Antwort warten, sonst wiederholen
+void SystaClient::send_param_() {
+  if (outst_ >= 0) {
+    if (millis() - outst_t_ < PARAM_TIMEOUT_MS)
+      return;
+    ESP_LOGD(TAG, "Keine Antwort auf Leseanfrage %d", outst_);
+    outst_ = -1;
+  }
+  if (pend_ == 0 || !queue_tx_.empty() || millis() < next_tx_)
+    return;
+  for (int i = 0; i < 5; i++) {
+    if (!(pend_ & (1 << i)))
+      continue;
+    if (tries_[i] >= PARAM_MAX_TRIES) {
+      ESP_LOGW(TAG, "Leseanfrage %s: nach %u Versuchen keine Antwort", PARAM_READS[i], PARAM_MAX_TRIES);
+      pend_ &= ~(1 << i);
+      continue;
+    }
+    tries_[i]++;
+    send_pkt_(build_(PARAM_READS[i]));
+    outst_ = i;
+    outst_t_ = millis();
+    return;
+  }
 }
 
 void SystaClient::loop() {
@@ -205,14 +238,17 @@ void SystaClient::loop() {
     last_start_ = now;
   }
   if (param_iv_ > 0 && now - last_param_ >= param_iv_) {
-    for (auto *c : COMFORT_PARAM_READS) queue_(c);
+    for (int i = 0; i < 4; i++) tries_[i] = 0;
+    pend_ |= 0x0F;
     last_param_ = now;
   }
   if (solar_iv_ > 0 && now - last_solar_ >= solar_iv_) {
-    queue_(SOLAR_PARAM_READ);
+    tries_[4] = 0;
+    pend_ |= 0x10;
     last_solar_ = now;
   }
   send_next_();
+  send_param_();
 
   uint8_t buf[600];
   for (int i = 0; i < 8; i++) {
@@ -343,6 +379,8 @@ void SystaClient::handle_param_(const uint8_t *body, size_t n) {
   if (dev == 0x0C && cmd == 0x03 && n >= 5) {
     uint16_t addr = (body[2] << 8) | body[3];
     uint8_t cnt = body[4];
+    for (int i = 0; i < 4; i++)
+      if (PARAM_ADDR[i] == addr) param_done_(i);
     for (size_t i = 0; i < cnt && 5 + i < n; i++)
       if (addr + i < mem_.size()) mem_[addr + i] = body[5 + i];
     for (auto &p : COMFORT_PARAMS) {
@@ -352,6 +390,7 @@ void SystaClient::handle_param_(const uint8_t *body, size_t n) {
       pub_(p.key, raw / 10.0f);
     }
   } else if (dev == 0x24 && cmd == 0x02) {
+    param_done_(4);
     const uint8_t *d = body + 2;
     size_t dn = n - 2;
     if (dn >= 12) {
@@ -367,6 +406,14 @@ void SystaClient::handle_param_(const uint8_t *body, size_t n) {
     }
     if (dn >= 64) pub_("solar_stagnation", ule32(d + 60) / 60.0f);
   }
+}
+
+void SystaClient::param_done_(int i) {
+  pend_ &= ~(1 << i);
+  if (tries_[i] > 1)
+    ESP_LOGD(TAG, "Leseanfrage %s beantwortet (Versuch %u)", PARAM_READS[i], tries_[i]);
+  if (outst_ == i)
+    outst_ = -1;
 }
 
 int32_t SystaClient::today_() {
