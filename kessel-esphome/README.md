@@ -66,7 +66,20 @@ Die Werte von Reg 25, 26, 28, 30, 33 und 34 bleiben konstant und tauchen in den 
 
 Kessel live (aus Modbus): Status (Text), Statuscode, Leistung, Temperatur, Soll vom Regler,
 Pumpenfreigabe-Temperatur, Werte 26/33, Rohdaten aller Register (`*` = vom Regler geschrieben), Modbus-Antworten pro Minute.
-Die Web-Oberfläche zeigt zusätzlich die Systa-Werte aus Home Assistant (in HA deaktiviert, um Dubletten zu vermeiden).
+
+## SystaComfort II direkt (Komponente `systa_client`)
+
+Der ESP liest die SystaComfort II selbst über die lokale Service-Schnittstelle (UDP 7260), so wie die
+Python-Bridge im Hauptordner. Gesendet werden **nur Lesebefehle** (Monitoring `16`, `17`, `1c 0c 18`, `14`
+alle 30 s; Speicher lesen `1c 0c 03 …` stündlich; Solar-Parameter `1c 24 02` alle 5 min, 500 ms Abstand).
+
+- Alle Messwerte, Sollwerte, Pumpen, Brenner-Anforderung, Kesselpumpe, Störcode, Status HK1/Solar,
+  Solarleistung, Volumenstrom, Erträge, Laufzeiten und die Einstellungen (Heizkurven, Raum-/WW-Sollwerte).
+- Tagesgewinn und Kollektor-Maximum werden im Flash gemerkt (Datum über die HA-Zeit). Nach dem ersten
+  Start beginnen beide bei der aktuellen Uhrzeit.
+- Bridge und ESP können gleichzeitig lesen; die Systa beliefert beide.
+- `secrets.yaml` braucht zusätzlich `systa_host` (IP der SystaComfort).
+- Die Systa-Entities sind vorerst in HA deaktiviert (`disabled_by_default`), bis die Bridge abgelöst ist.
 
 ## Bauen / Flashen
 
@@ -77,7 +90,7 @@ esphome upload kessel-modbus.yaml --device COM3            (erstes Mal per USB)
 esphome upload kessel-modbus.yaml --device kessel-modbus.local   (danach per WLAN)
 ```
 
-`secrets.yaml` (nicht im Repo): `wifi_ssid`, `wifi_password`, `kessel_modbus_api_key`.
+`secrets.yaml` (nicht im Repo): `wifi_ssid`, `wifi_password`, `kessel_modbus_api_key`, `systa_host`.
 OTA ist mit dem API-Schlüssel verschlüsselt (`ota: encryption: {}`), ein eigenes OTA-Passwort gibt es nicht.
 Die Komponente wird beim Bauen direkt aus diesem GitHub-Repo geladen (`external_components`, `refresh: 1h`).
 Pins Waveshare ESP32-S3-ETH: CLK 13, MOSI 11, MISO 12, CS 14, INT 10, RST 9.

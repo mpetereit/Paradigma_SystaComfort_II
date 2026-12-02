@@ -25,7 +25,7 @@ external_components:
       ref: main
       path: kessel-esphome/components
     refresh: 1h
-    components: [kessel_sniffer]
+    components: [kessel_sniffer, systa_client]
 
 # kein AP-Fallback (wie bei den anderen Geraeten)
 wifi:
@@ -63,6 +63,9 @@ web_server:
     - id: sg_systa_solar
       name: "Systa: Solar"
       sorting_weight: -20
+    - id: sg_systa_einst
+      name: "Systa: Einstellungen"
+      sorting_weight: -15
     - id: sg_raw
       name: "Rohdaten Modbus"
       sorting_weight: -10
@@ -128,278 +131,383 @@ kessel_sniffer:
       sorting_group_id: sg_raw
       sorting_weight: 1
 
-# --- Systa-Werte aus Home Assistant (Bridge systa/#), nur fuer die Web-Oberflaeche ---
-# disabled_by_default: in HA keine doppelten Entities
-sensor:
+# --- SystaComfort II direkt ueber UDP 7260 (nur lesend, Nachbau der systa-bridge) ---
+# Parallelphase: Entities in HA deaktiviert (disabled_by_default), Vergleich im Web-UI.
+time:
   - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_kessel_vorlauf_fa_tv
+    id: ha_time
+
+systa_client:
+  host: !secret systa_host
+  time_id: ha_time
+  kessel_vorlauf:
     name: "Systa Kessel Vorlauf FA TV"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_kessel
       sorting_weight: 0
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_kessel_rucklauf_fa_tr
+  kessel_ruecklauf:
     name: "Systa Kessel Rücklauf FA TR"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_kessel
       sorting_weight: 1
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_kesselpumpe_pk
+  kesselpumpe:
     name: "Systa Kesselpumpe PK"
-    unit_of_measurement: "%"
-    accuracy_decimals: 0
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_kessel
       sorting_weight: 2
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_kessel_starts
+  kessel_starts:
     name: "Systa Kessel Starts"
-    accuracy_decimals: 0
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_kessel
       sorting_weight: 3
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_kessel_betriebsstunden
+  kessel_betriebsstunden:
     name: "Systa Kessel Betriebsstunden"
-    unit_of_measurement: "h"
-    accuracy_decimals: 0
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_kessel
       sorting_weight: 4
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_aussentemperatur_ta
-    name: "Systa Außentemperatur"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  kessel_stoerung:
+    name: "Systa Kessel Störung (Systa)"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_heiz
+      sorting_group_id: sg_systa_kessel
       sorting_weight: 5
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_hk1_raum_ti
-    name: "Systa HK1 Raum"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  kessel_anforderung:
+    name: "Systa Brenner-Anforderung B1"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_heiz
+      sorting_group_id: sg_systa_kessel
       sorting_weight: 6
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_hk1_raum_soll
-    name: "Systa HK1 Raum Soll"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  kesselpumpe_aktiv:
+    name: "Systa Kesselpumpe aktiv"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_heiz
+      sorting_group_id: sg_systa_kessel
       sorting_weight: 7
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_hk1_vorlauf_tv
-    name: "Systa HK1 Vorlauf"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  aussentemperatur:
+    name: "Systa Außentemperatur"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 8
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_hk1_vorlauf_soll
-    name: "Systa HK1 Vorlauf Soll"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  status_hk1:
+    name: "Systa Status HK1"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 9
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_hk1_rucklauf_tr
-    name: "Systa HK1 Rücklauf"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk1_raum:
+    name: "Systa HK1 Raum"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 10
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_hk1_pumpe_phk
-    name: "Systa HK1 Pumpe"
-    unit_of_measurement: "%"
-    accuracy_decimals: 0
+  hk1_raum_soll:
+    name: "Systa HK1 Raum Soll"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 11
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_warmwasser_two
-    name: "Systa Warmwasser oben"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk1_vorlauf:
+    name: "Systa HK1 Vorlauf"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 12
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_warmwasser_soll
-    name: "Systa Warmwasser Soll"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk1_vorlauf_soll:
+    name: "Systa HK1 Vorlauf Soll"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 13
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_puffer_oben_tpo
-    name: "Systa Puffer oben"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk1_ruecklauf:
+    name: "Systa HK1 Rücklauf"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 14
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_puffer_unten_tpu
-    name: "Systa Puffer unten"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk1_pumpe:
+    name: "Systa HK1 Pumpe"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 15
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_puffer_soll
-    name: "Systa Puffer Soll"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk2_raum:
+    name: "Systa HK2 Raum"
     disabled_by_default: true
-    internal: false
     web_server:
       sorting_group_id: sg_systa_heiz
       sorting_weight: 16
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_kollektor_tsa
-    name: "Systa Kollektor"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk2_raum_soll:
+    name: "Systa HK2 Raum Soll"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 17
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_kollektor_maximum_heute
-    name: "Systa Kollektor max. heute"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk2_vorlauf:
+    name: "Systa HK2 Vorlauf"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 18
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_speicher_oben_tw
-    name: "Systa Speicher oben (TW)"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk2_vorlauf_soll:
+    name: "Systa HK2 Vorlauf Soll"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 19
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_vorlauf_tsv
-    name: "Systa Solar Vorlauf"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk2_ruecklauf:
+    name: "Systa HK2 Rücklauf"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 20
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_rucklauf_tse
-    name: "Systa Solar Rücklauf"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
+  hk2_pumpe:
+    name: "Systa HK2 Pumpe"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 21
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_leistung
-    name: "Systa Solarleistung"
-    unit_of_measurement: "kW"
-    accuracy_decimals: 1
+  warmwasser:
+    name: "Systa Warmwasser oben"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 22
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solarpumpe_drehzahl
-    name: "Systa Solarpumpe"
-    unit_of_measurement: "%"
-    accuracy_decimals: 0
+  warmwasser_soll:
+    name: "Systa Warmwasser Soll"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 23
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_volumenstrom
-    name: "Systa Volumenstrom"
-    unit_of_measurement: "l/min"
-    accuracy_decimals: 1
+  zirkulation:
+    name: "Systa Zirkulation"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 24
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_tagesgewinn
-    name: "Systa Ertrag heute"
-    unit_of_measurement: "kWh"
-    accuracy_decimals: 1
+  puffer_oben:
+    name: "Systa Puffer oben"
     disabled_by_default: true
-    internal: false
     web_server:
-      sorting_group_id: sg_systa_solar
+      sorting_group_id: sg_systa_heiz
       sorting_weight: 25
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_solar_gesamtgewinn
-    name: "Systa Ertrag gesamt"
-    unit_of_measurement: "kWh"
-    accuracy_decimals: 1
+  puffer_unten:
+    name: "Systa Puffer unten"
     disabled_by_default: true
-    internal: false
+    web_server:
+      sorting_group_id: sg_systa_heiz
+      sorting_weight: 26
+  puffer_soll:
+    name: "Systa Puffer Soll"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_heiz
+      sorting_weight: 27
+  status_solar:
+    name: "Systa Status Solar"
+    disabled_by_default: true
     web_server:
       sorting_group_id: sg_systa_solar
-      sorting_weight: 26
+      sorting_weight: 28
+  solar_kollektor:
+    name: "Systa Kollektor"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 29
+  solar_kollektor_max_heute:
+    name: "Systa Kollektor max. heute"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 30
+  solar_speicher_oben:
+    name: "Systa Speicher oben (TW)"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 31
+  solar_vorlauf:
+    name: "Systa Solar Vorlauf"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 32
+  solar_ruecklauf:
+    name: "Systa Solar Rücklauf"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 33
+  solar_aussen:
+    name: "Systa Solar Außenfühler"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 34
+  solar_leistung:
+    name: "Systa Solarleistung"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 35
+  solarpumpe_drehzahl:
+    name: "Systa Solarpumpe"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 36
+  solar_volumenstrom:
+    name: "Systa Volumenstrom"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 37
+  solar_tagesgewinn:
+    name: "Systa Ertrag heute"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 38
+  solar_gesamtgewinn:
+    name: "Systa Ertrag gesamt"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 39
+  solar_pumpe_laufzeit:
+    name: "Systa Solarpumpe Laufzeit"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 40
+  solar_stagnation:
+    name: "Systa Solar Stagnation"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_solar
+      sorting_weight: 41
+  einst_hk1_raum_normal:
+    name: "Systa Einst. HK1 Raum Normal"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 42
+  einst_hk1_raum_komfort:
+    name: "Systa Einst. HK1 Raum Komfort"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 43
+  einst_hk1_raum_absenken:
+    name: "Systa Einst. HK1 Raum Absenken"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 44
+  einst_hk1_fusspunkt:
+    name: "Systa Einst. HK1 Fußpunkt"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 45
+  einst_hk1_steilheit:
+    name: "Systa Einst. HK1 Steilheit"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 46
+  einst_hk1_max_vorlauf:
+    name: "Systa Einst. HK1 max. Vorlauf"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 47
+  einst_hk2_raum_normal:
+    name: "Systa Einst. HK2 Raum Normal"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 48
+  einst_hk2_raum_komfort:
+    name: "Systa Einst. HK2 Raum Komfort"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 49
+  einst_hk2_raum_absenken:
+    name: "Systa Einst. HK2 Raum Absenken"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 50
+  einst_hk2_fusspunkt:
+    name: "Systa Einst. HK2 Fußpunkt"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 51
+  einst_hk2_steilheit:
+    name: "Systa Einst. HK2 Steilheit"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 52
+  einst_hk2_max_vorlauf:
+    name: "Systa Einst. HK2 max. Vorlauf"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 53
+  einst_ww_soll:
+    name: "Systa Einst. WW Soll"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 54
+  einst_ww_komfort:
+    name: "Systa Einst. WW Komfort"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 55
+  einst_puffer_max:
+    name: "Systa Einst. Puffer max."
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 56
+  einst_solar_ww_soll:
+    name: "Systa Einst. Solar WW Soll"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 57
+  einst_solar_speicher_max:
+    name: "Systa Einst. Solar Speicher max."
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_systa_einst
+      sorting_weight: 58
+  verbunden:
+    name: "Systa verbunden"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_system
+      sorting_weight: 59
+  pakete_pro_minute:
+    name: "Systa Pakete pro Minute"
+    disabled_by_default: true
+    web_server:
+      sorting_group_id: sg_system
+      sorting_weight: 60
+
+sensor:
   - platform: wifi_signal
     name: "WLAN Signal"
     update_interval: 60s
@@ -411,47 +519,3 @@ sensor:
     entity_category: diagnostic
     web_server:
       sorting_group_id: sg_system
-
-text_sensor:
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_kessel_storung
-    name: "Systa Kessel Störung (Systa)"
-    disabled_by_default: true
-    internal: false
-    web_server:
-      sorting_group_id: sg_systa_kessel
-      sorting_weight: 50
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_status_hk1
-    name: "Systa Status HK1"
-    disabled_by_default: true
-    internal: false
-    web_server:
-      sorting_group_id: sg_systa_heiz
-      sorting_weight: 51
-  - platform: homeassistant
-    entity_id: sensor.systacomfort_ii_lokal_status_solar
-    name: "Systa Status Solar"
-    disabled_by_default: true
-    internal: false
-    web_server:
-      sorting_group_id: sg_systa_solar
-      sorting_weight: 52
-
-binary_sensor:
-  - platform: homeassistant
-    entity_id: binary_sensor.systacomfort_ii_lokal_kessel_anforderung_b1
-    name: "Systa Brenner-Anforderung B1"
-    disabled_by_default: true
-    internal: false
-    web_server:
-      sorting_group_id: sg_systa_kessel
-      sorting_weight: 60
-  - platform: homeassistant
-    entity_id: binary_sensor.systacomfort_ii_lokal_kesselpumpe_pk_aktiv
-    name: "Systa Kesselpumpe aktiv"
-    disabled_by_default: true
-    internal: false
-    web_server:
-      sorting_group_id: sg_systa_kessel
-      sorting_weight: 61
