@@ -19,17 +19,17 @@ und schreibt Reg 15, 22, 25, 27, 29 (FC16). „R“ = vom Kessel gelesen, „W�
 | 10–14 | R | ? | | immer 0 |
 | 15 | W | Freigabe? | | immer 1 |
 | 20 | R | ? | | immer 1 |
-| 21 | R | **Kesseltemperatur** | /10 °C | = Kessel-Vorlauf FA TV der Systa (±0,4 K) |
-| 22 | W | **Kessel-Soll vom Regler** | /10 °C | 76,2 / 78,0 bei Brenner-Anforderung; **8,0 = keine Anforderung** |
-| 23 | R | **Leistung / Modulation** | % | 94–100 im Betrieb, 0 bei Saugen/Nachlauf, Hochlauf 82→100 in ~4 min |
+| 21 | R | **Kesseltemperatur** | /10 °C | = Display „KE Kesseltemperatur“ Ist; = Kessel-Vorlauf FA TV der Systa (±0,4 K) |
+| 22 | W | **Kessel-Soll vom Regler** | /10 °C | = Display „KE Kesseltemperatur“ Soll; 73–78 bei Brenner-Anforderung; **8,0 = keine Anforderung** |
+| 23 | R | **Leistung / Modulation** | % | = Display „KE Kesselstatus %“; 86–100 im Betrieb, 0 bei Saugen/Nachlauf, Hochlauf 82→100 in ~4 min |
 | 24 | R | **Kesselstatus** | Code | siehe unten |
 | 25 | W | ? | /10 | immer 65,0 |
 | 26 | R | ? | /10 | immer 76,0 |
-| 27 | W | ? | /10 | 60,0–67,6, langsam schwankend (Puffer-/Rücklauf-Temperatur?) |
+| 27 | W | **Pumpenfreigabe-Temperatur** | /10 °C | = Display „KE Pumpenfreigabe Temp“ (sekundengenau bestätigt: 64,3→64,1); 60,0–67,6, schwankt langsam |
 | 28 | R | ? | | immer 15 |
 | 29 | W | Leistungsgrenze? | % | immer 100 |
 | 30 | R | ? | | immer 25 |
-| 31 | R | **Betriebsstunden** | h | = Systa |
+| 31 | R | **Betriebsstunden** | h | = Systa = Display „KE Brennerlaufzeit“ |
 | 32 | R | **Brennerstarts** | | = Systa; Neustart nach dem Saugen zählt nicht |
 | 33 | R | ? | | immer 20918 |
 | 34 | R | ? | | immer 10 |
@@ -49,10 +49,23 @@ und schreibt Reg 15, 22, 25, 27, 29 (FC16). „R“ = vom Kessel gelesen, „W�
 Beobachteter Ablauf beim Nachfüllen: 4 Leistungsbrand → 7 Saugen → 1 Start → 3 Softstart → 4 Leistungsbrand.
 Der Regler (und damit das Herstellerportal) bekommt davon nichts mit.
 
+### Abgleich mit dem Kesseldisplay
+
+Fotos der Seite „Messwerte“ wurden über die Uhrzeit mit dem Mitschnitt verglichen. Die bestätigten Zuordnungen stehen in der Tabelle oben.
+
+**Nicht im Modbus-Verkehr:** Der Regler fragt diese Displaywerte nicht ab:
+
+- Temperaturen: Flammraumtemperatur Ist/Soll (~650–720 / 690–740 °C), Flammraumendtemperatur-Soll (768–773 °C), Zündtemperatur.
+- Lüfter, Zug und Einschub: Saugzug-Drehzahl, Unterdruck Ist/Soll (EH), Einschub- und Pausenzeit (zs), Drehzahl UW.
+- Zeiten: mittlere Laufzeit, Stillstandszeit, Saugintervall (zählt minütlich herunter).
+- Schaltzustände: alle Motoren, Relais und Kontakte.
+
+Die Werte von Reg 25, 26, 28, 30, 33 und 34 bleiben konstant und tauchen in den Messwerten nicht auf. Vermutlich sind es Parameter.
+
 ## Sensoren
 
 Kessel live (aus Modbus): Status (Text), Statuscode, Leistung, Temperatur, Soll vom Regler,
-Werte 26/27/33, Rohdaten aller Register (`*` = vom Regler geschrieben), Modbus-Antworten pro Minute.
+Pumpenfreigabe-Temperatur, Werte 26/33, Rohdaten aller Register (`*` = vom Regler geschrieben), Modbus-Antworten pro Minute.
 Die Web-Oberfläche zeigt zusätzlich die Systa-Werte aus Home Assistant (in HA deaktiviert, um Dubletten zu vermeiden).
 
 ## Bauen / Flashen

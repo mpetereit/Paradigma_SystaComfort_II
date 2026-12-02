@@ -103,7 +103,7 @@ kessel_sniffer:
       sorting_group_id: sg_kessel
       sorting_weight: 4
   wert_27:
-    name: "Kessel Wert 27 (vom Regler)"
+    name: "Kessel Pumpenfreigabe Temp (vom Regler)"
     web_server:
       sorting_group_id: sg_kessel
       sorting_weight: 5

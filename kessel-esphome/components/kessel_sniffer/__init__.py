@@ -52,7 +52,8 @@ SENSOR_SCHEMAS = {
                                      icon="mdi:fire", state_class=STATE_CLASS_MEASUREMENT),
     "temperatur": sensor.sensor_schema(**_temp),
     "soll": sensor.sensor_schema(**_temp),
-    "wert_27": sensor.sensor_schema(accuracy_decimals=1, state_class=STATE_CLASS_MEASUREMENT),
+    # Reg 27 = "KE Pumpenfreigabe Temp" im Kesseldisplay (vom Regler geschrieben)
+    "wert_27": sensor.sensor_schema(**_temp),
     "wert_26": sensor.sensor_schema(accuracy_decimals=1, state_class=STATE_CLASS_MEASUREMENT),
     "wert_33": sensor.sensor_schema(accuracy_decimals=0, state_class=STATE_CLASS_MEASUREMENT),
     "antworten_pro_minute": sensor.sensor_schema(
