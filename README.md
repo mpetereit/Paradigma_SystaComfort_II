@@ -111,6 +111,17 @@ auf die MQTT-Topics einer anderen Datenquelle mit bekannten Werten), werden
 auch diese Werte geloggt. `tools/correlate.py raw.log` sucht dann zu jedem
 bekannten Wert das passende Bit/Byte im Rohframe.
 
+## Kesselwerte per Modbus mitlesen (ESPHome)
+
+Die SystaComfort II steuert einen Modbus-Pelletkessel (Paradigma Peleo =
+ÖkoFEN Pellematic) über Modbus TCP. Kesselstatus (z. B. *Saugen*, *Softstart*,
+*Leistungsbrand*, *Nachlauf*) und Brennerleistung tauchen in den Daten des
+Reglers nicht auf. Der Kessel beantwortet keinen zweiten Modbus-Client –
+deshalb liest ein ESP32-S3 mit W5500 am **Spiegel-Port** des Switches nur
+passiv mit (sendet nie) und meldet die Werte per ESPHome an Home Assistant.
+
+Firmware, Registerkarte und Statuscodes: [`kessel-esphome/`](kessel-esphome/).
+
 ## Älterer Ansatz: Portal-Scraper
 
 Im Ordner [`scraper/`](scraper/) liegt ein Playwright-Scraper, der die Werte
