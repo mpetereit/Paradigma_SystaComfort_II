@@ -23,9 +23,9 @@ und schreibt Reg 15, 22, 25, 27, 29 (FC16). „R“ = vom Kessel gelesen, „W�
 | 22 | W | **Kessel-Soll vom Regler** | /10 °C | = Display „KE Kesseltemperatur“ Soll; 73–78 bei Brenner-Anforderung; **8,0 = keine Anforderung** |
 | 23 | R | **Leistung / Modulation** | % | = Display „KE Kesselstatus %“; 86–100 im Betrieb, 0 bei Saugen/Nachlauf, Hochlauf 82→100 in ~4 min |
 | 24 | R | **Kesselstatus** | Code | siehe unten |
-| 25 | W | ? | /10 | immer 65,0 |
+| 25 | W | Warmwasser-Soll? | /10 °C | immer 65,0 (auch in der WW-Sperrzeit). Gleich dem „Warmwasser Soll“ im Reglerdisplay bzw. dem Solar-WW-Soll; unbestätigt. |
 | 26 | R | ? | /10 | immer 76,0 |
-| 27 | W | **Pumpenfreigabe-Temperatur** | /10 °C | = Display „KE Pumpenfreigabe Temp“ (sekundengenau bestätigt: 64,3→64,1); 60,0–67,6, schwankt langsam |
+| 27 | W | **Pumpenfreigabe-Temperatur** | /10 °C | = Display „KE Pumpenfreigabe Temp“ (sekundengenau bestätigt: 64,3→64,1); 60,0–67,6, schwankt langsam. Liegt ±0,5 K um den Puffer-Sollwert des Reglers, vermutlich der laufend berechnete Wert. |
 | 28 | R | ? | | immer 15 |
 | 29 | W | Leistungsgrenze? | % | immer 100 |
 | 30 | R | ? | | immer 25 |
