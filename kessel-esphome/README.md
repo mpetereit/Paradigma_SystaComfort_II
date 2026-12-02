@@ -26,9 +26,9 @@ und schreibt Reg 15, 22, 25, 27, 29 (FC16). „R“ = vom Kessel gelesen, „W�
 | 25 | W | Warmwasser-Soll? | /10 °C | immer 65,0 (auch in der WW-Sperrzeit). Gleich dem „Warmwasser Soll“ im Reglerdisplay bzw. dem Solar-WW-Soll; unbestätigt. |
 | 26 | R | ? | /10 | immer 76,0 |
 | 27 | W | **Pumpenfreigabe-Temperatur** | /10 °C | = Display „KE Pumpenfreigabe Temp“ (sekundengenau bestätigt: 64,3→64,1); 60,0–67,6, schwankt langsam. Liegt ±0,5 K um den Puffer-Sollwert des Reglers, vermutlich der laufend berechnete Wert. |
-| 28 | R | ? | | immer 15 |
-| 29 | W | Leistungsgrenze? | % | immer 100 |
-| 30 | R | ? | | immer 25 |
+| 28 | R | Nachlauf PK? | min? | immer 15 = Regler-Einstellung „Nachlauf PK / LP“ 15,0 (unbestätigt) |
+| 29 | W | PK-Drehzahl oder Leistungsgrenze? | % | immer 100 (Kesselpumpe PK im Regler ebenfalls immer 100 %) |
+| 30 | R | Min. Drehzahl PK? | % | immer 25 = Regler-Einstellung „Min. Drehzahl PK“ 25 (unbestätigt) |
 | 31 | R | **Betriebsstunden** | h | = Systa = Display „KE Brennerlaufzeit“ |
 | 32 | R | **Brennerstarts** | | = Systa; Neustart nach dem Saugen zählt nicht |
 | 33 | R | ? | | immer 20918 |
