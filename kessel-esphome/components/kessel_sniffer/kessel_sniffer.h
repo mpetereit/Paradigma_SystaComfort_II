@@ -73,6 +73,9 @@ class KesselSniffer : public Component {
   uint32_t rate_t0_{0};
   uint32_t rate_n0_{0};
   uint32_t diag_t0_{0};
+  uint32_t resp_n_{0};       // Antwortzaehler beim letzten loop
+  uint32_t resp_t_{0};       // Zeit der letzten Modbus-Antwort
+  bool stale_{false};        // > 60 s keine Antwort (Kessel aus / Kabel)
 
  public:
   std::atomic<bool> link_{false};

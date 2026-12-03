@@ -2,6 +2,7 @@
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
 
+#include <cmath>
 #include <cstring>
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
@@ -97,6 +98,7 @@ void KesselSniffer::setup() {
   }
   ok_ = true;
   rate_t0_ = millis();
+  resp_t_ = rate_t0_;
   ESP_LOGI(TAG, "W5500 laeuft passiv (promiscuous), Modbus-Port %u", port_);
 }
 
@@ -198,6 +200,27 @@ void KesselSniffer::loop() {
              link_ ? "an" : "aus", (unsigned) frames_.load(), (unsigned) responses_.load());
   }
   if (!ok_) return;
+  // Kessel antwortet nicht mehr (z. B. ausgeschaltet): Werte nicht stehen lassen
+  uint32_t rn = responses_.load();
+  if (rn != resp_n_) {
+    resp_n_ = rn;
+    resp_t_ = now;
+    if (stale_) {
+      stale_ = false;
+      ESP_LOGI(TAG, "Kessel antwortet wieder");
+    }
+  } else if (!stale_ && now - resp_t_ > 60000) {
+    stale_ = true;
+    ESP_LOGW(TAG, "Seit 60 s keine Modbus-Antwort vom Kessel");
+    for (auto &rs : sensors_) {
+      rs.last = INT32_MIN;  // nach Wiederkehr neu senden
+      rs.s->publish_state(NAN);
+    }
+    if (status_text_ != nullptr) {
+      last_status_ = INT32_MIN;
+      status_text_->publish_state("Keine Verbindung");
+    }
+  }
   if (rate_ != nullptr && now - rate_t0_ >= 60000) {
     uint32_t r = responses_.load();
     rate_->publish_state(r - rate_n0_);
@@ -211,7 +234,7 @@ void KesselSniffer::loop() {
   dirty_ = false;
   if (d) { regs = regs_; valid = valid_; written = written_; }
   portEXIT_CRITICAL(&mux_);
-  if (!d) return;
+  if (!d || stale_) return;
 
   // Rohdaten aller Register (hoechstens alle 10 s), '*' = vom Regler geschrieben
   if (dump_ != nullptr && now - dump_t0_ >= 10000) {

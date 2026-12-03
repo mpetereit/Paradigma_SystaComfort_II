@@ -66,6 +66,8 @@ Die Werte von Reg 25, 26, 28, 30, 33 und 34 bleiben konstant und tauchen in den 
 
 Kessel live (aus Modbus): Status (Text), Statuscode, Leistung, Temperatur, Soll vom Regler,
 Pumpenfreigabe-Temperatur, Werte 26/33, Rohdaten aller Register (`*` = vom Regler geschrieben), Modbus-Antworten pro Minute.
+Antwortet der Kessel 60 s lang nicht (z. B. ausgeschaltet), zeigt der Status „Keine Verbindung“ und die Messwerte werden unbekannt.
+Die Systa meldet in diesem Fall den Störcode 0 („Kessel nicht erreichbar (Code 0)“).
 
 ## SystaComfort II direkt (Komponente `systa_client`)
 

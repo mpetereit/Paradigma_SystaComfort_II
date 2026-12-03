@@ -343,6 +343,9 @@ void SystaClient::handle_monitor_(uint8_t dev, uint8_t blk, const uint8_t *d, si
       uint16_t code = ube16(d + 22);  // 0xFFFF = keine Stoerung
       if (code == 0xFFFF) {
         pub_text_("kessel_stoerung", "keine");
+      } else if (code == 0) {
+        // beobachtet 03.12.2026, solange der Kessel ausgeschaltet war (keine Modbus-Verbindung)
+        pub_text_("kessel_stoerung", "Kessel nicht erreichbar (Code 0)");
       } else {
         const char *t = stoerung_text(code);
         pub_text_("kessel_stoerung", t ? fmt_("%u %s", (unsigned) code, t) : fmt_("Code %u", (unsigned) code));
